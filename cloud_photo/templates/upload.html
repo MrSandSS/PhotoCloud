@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Загрузить фото - PhotoCloud{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-5">
+                <h3 class="card-title text-center mb-4">☁️ Загрузить фото в облако</h3>
+
+                <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" novalidate>
+                    {{ form.hidden_tag() }}
+
+                    <div class="mb-4">
+                        <label for="photo" class="form-label">Выберите фото:</label>
+                        <div class="input-group">
+                            {% if form.photo.errors %}
+                                {{ form.photo(class="form-control is-invalid") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.photo.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.photo(class="form-control", accept="image/*") }}
+                            {% endif %}
+                        </div>
+                        <small class="text-muted">JPG, PNG, GIF — максимум 5 МБ</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label">Описание (опционально):</label>
+                        {{ form.description(class="form-control", rows="4", placeholder="Добавьте описание для вашей фотографии...") }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">Отправить в облако</button>
+                </form>
+
+                <hr>
+                <p class="text-center text-muted">
+                    <a href="{{ url_for('index') }}">← Вернуться в галерею</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Галерея - PhotoCloud{% endblock %}
+
+{% block content %}
+<div class="text-center mb-4">
+    <h1>📸 Ваша галерея</h1>
+    <p class="text-muted">Все ваши загруженные фотографии в одном месте</p>
+</div>
+
+{% if photos %}
+<div class="row">
+    {% for photo in photos %}
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <!-- Здесь я заменил ссылку на класс glightbox -->
+            <a href="{{ url_for('static', filename='uploads/' + photo.filename) }}" class="glightbox">
+                <img src="{{ url_for('static', filename='uploads/' + photo.filename) }}"
+                     class="card-img-top" alt="Фото" style="height: 250px; object-fit: cover;">
+            </a>
+
+            <div class="card-body">
+                <p class="card-text fw-bold">{{ photo.description.split('\n\n')[0] }}</p>
+                <p class="text-muted small fst-italic">
+                    {{ photo.description.split('\n\n')[1].replace('(Случайный совет дня: ', '').replace(')', '') if '\n\n' in photo.description else '' }}
+                </p>
+            </div>
+
+            <div class="card-footer bg-white border-top-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ photo.upload_date.strftime('%d.%m.%Y') }}</small>
+                    <div class="btn-group">
+                        <a href="{{ url_for('static', filename='uploads/' + photo.filename) }}" download class="btn btn-sm btn-outline-primary">⬇️</a>
+                        <form action="{{ url_for('delete_photo', photo_id=photo.id) }}" method="POST" onsubmit="return confirm('Удалить фото?');" class="ms-1">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center">
+    <h5>📭 Пока нет фотографий</h5>
+    <p>Загрузите свою первую фотографию!</p>
+    <a href="{{ url_for('upload') }}" class="btn btn-primary">Загрузить фото</a>
+</div>
+{% endif %}
+
+<!-- Инициализация Лайтбокса -->
+<script>
+    window.addEventListener('load', function() {
+        const lightbox = GLightbox({
+            touchNavigation: true,
+            loop: true,
+            zoomable: true,
+            draggable: true
+        });
+        console.log("Lightbox успешно загружен!");
+    });
+</script>
+
+{% endblock %}
